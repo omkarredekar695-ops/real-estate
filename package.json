@@ -1,0 +1,14 @@
+{
+  "name": "aurelis-server",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20.6" },
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "setup": "node src/setup.js"
+  },
+  "dependencies": { "bcryptjs": "^2.4.3", "express": "^4.21.2", "multer": "^2.0.2", "mysql2": "^3.11.5" },
+  "optionalDependencies": { "sharp": "^0.33.5" }
+}

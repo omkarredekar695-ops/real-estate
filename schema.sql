@@ -1,0 +1,60 @@
+-- Aurelis real-estate CMS schema (MySQL 5.7+ / MariaDB 10.3+)
+CREATE TABLE IF NOT EXISTS admins (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(60) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS settings (
+  k VARCHAR(80) PRIMARY KEY,
+  v MEDIUMTEXT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- One generic table for every repeating block: ribbon, amenity, gallery, config,
+-- stat, bstat, location, quote, faq. Extra fields live in `meta` (JSON text).
+CREATE TABLE IF NOT EXISTS items (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  kind VARCHAR(30) NOT NULL,
+  title VARCHAR(255) NOT NULL DEFAULT '',
+  image VARCHAR(500) NOT NULL DEFAULT '',
+  image2 VARCHAR(500) NOT NULL DEFAULT '',
+  meta TEXT NULL,
+  sort_order INT NOT NULL DEFAULT 0,
+  active TINYINT(1) NOT NULL DEFAULT 1,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_kind_sort (kind, sort_order)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS leads (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  type VARCHAR(10) NOT NULL DEFAULT 'enquire',
+  name VARCHAR(120) NOT NULL,
+  phone VARCHAR(30) NOT NULL,
+  email VARCHAR(160) NOT NULL DEFAULT '',
+  config VARCHAR(60) NOT NULL DEFAULT '',
+  visit_date DATE NULL,
+  visit_time VARCHAR(20) NOT NULL DEFAULT '',
+  message TEXT NULL,
+  source VARCHAR(60) NOT NULL DEFAULT '',
+  status VARCHAR(12) NOT NULL DEFAULT 'new',
+  ip VARCHAR(45) NOT NULL DEFAULT '',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_created (created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS attempts (
+  id INT AUTO_INCREMENT PRIMARY KEY,
+  bucket VARCHAR(20) NOT NULL,
+  ip VARCHAR(45) NOT NULL,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  INDEX idx_bucket (bucket, ip, created_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+CREATE TABLE IF NOT EXISTS sessions (
+  id CHAR(64) PRIMARY KEY,
+  admin_id INT NOT NULL,
+  username VARCHAR(60) NOT NULL,
+  expires_at DATETIME NOT NULL,
+  INDEX idx_exp (expires_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
